@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Diagnostic</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.5s;
+        }
+
+        #ui-wrapper { width: 80%; max-width: 600px; text-align: center; }
+
+        /* Webcam Overlay */
+        #webcam-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 180px;
+            border: 1px solid #333;
+            filter: grayscale(1) contrast(1.2) brightness(0.5);
+            opacity: 0;
+            transition: opacity 2s;
+        }
+        #webcam-feed { width: 100%; display: block; }
+        #rec-dot {
+            position: absolute; top: 8px; left: 8px;
+            width: 6px; height: 6px; background: red;
+            border-radius: 50%; animation: blink 1s infinite;
+        }
+
+        /* Input Styles */
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #0f0;
+            color: #0f0;
+            font-family: inherit;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        #status { font-size: 0.8rem; margin-top: 10px; color: #666; }
+
+        /* Glitch Effects */
+        .threat { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .glitch { animation: shake 0.2s infinite; color: #fff; background: #ff0000 !important; }
+        @keyframes shake {
+            0% { transform: translate(2px, 2px); }
+            50% { transform: translate(-2px, -2px); }
+            100% { transform: translate(2px, -2px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="webcam-container">
+    <div id="rec-dot"></div>
+    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZueGZueGZueGZueGZueGZueGZueGZueGZueGZueGZueGZueCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/o0vwzuFwCGAFO/giphy.gif" id="webcam-feed">
+    <div style="font-size: 8px; padding: 4px;">LIVE_FEED_REAR_ENTRY</div>
+</div>
+
+<div id="ui-wrapper">
+    <div id="console-output">INITIALIZING SYSTEM...</div>
+    <input type="text" id="user-input" autocomplete="off">
+    <div id="status"></div>
+</div>
+
+<script>
+    let userData = { ip: "192.168.1.1", city: "Local", isp: "Private Provider" };
+    let currentStep = -1;
+    let idleTimer;
+
+    // 1. SILENTLY FETCH IP DATA
+    fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+            userData.ip = data.ip;
+            userData.city = data.city;
+            userData.isp = data.org;
+        });
+
+    const questions = [
+        "What is your name?",
+        "Do you live alone?",
+        "Is the door behind you locked?",
+        "What color is the shirt you're wearing?",
+        "Are you sure nobody else has a key to your house?",
+        "If you disappeared, how long until someone noticed?",
+        "Can you hear the scratching in the walls?",
+        "Is it dark in that room?",
+        `I see you're in ${userData.city}. It's a nice place to hide.`,
+        `I am using ${userData.ip} to watch you. Do you feel exposed?`,
+        "Why haven't you looked behind you yet?",
+        "I'm at the front door.",
+        "I'm in the hallway.",
+        "I'm right outside your room.",
+        "LOOK BEHIND YOU."
+    ]; 
+    // Note: I've shortened to 15 key questions for this code block, 
+    // you can paste all 50 into this array.
+
+    // 2. LOADING SEQUENCE
+    setTimeout(() => {
+        document.getElementById('console-output').innerHTML = "> BYPASSING FIREWALL...<br>> ACCESS GRANTED.";
+        setTimeout(startInterview, 2000);
+    }, 2000);
+
+    function startInterview() {
+        document.getElementById('webcam-container').style.opacity = "0.6";
+        nextQuestion();
+        document.getElementById('user-input').style.display = "block";
+        document.getElementById('user-input').focus();
+    }
+
+    // 3. QUESTION LOGIC
+    document.getElementById('user-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            nextQuestion();
+        }
+        resetIdleTimer();
+    });
+
+    function nextQuestion() {
+        currentStep++;
+        const output = document.getElementById('console-output');
+        const input = document.getElementById('user-input');
+        input.value = "";
+
+        if (currentStep < questions.length) {
+            output.innerHTML = "SYSTEM: " + questions[currentStep];
+            if (currentStep > 8) output.classList.add('threat');
+        } else {
+            triggerFinalScare();
+        }
+    }
+
+    // 4. JUMP SCARE LOGIC
+    function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+            document.getElementById('console-output').innerHTML = "WHY ARE YOU SILENT?";
+            const audio = new Audio('https://www.soundjay.com/buttons/sounds/beep-01a.mp3');
+            audio.play();
+        }, 15000);
+    }
+
+    function triggerFinalScare() {
+        document.body.classList.add('glitch');
+        document.getElementById('ui-wrapper').innerHTML = "<h1 style='font-size:5rem;'>I AM HERE.</h1>";
+        // Optional: play a loud scream sound here
+        setTimeout(() => {
+            document.body.innerHTML = "";
+            document.body.style.backgroundColor = "black";
+        }, 3000);
+    }
+</script>
+</body>
+</html>
